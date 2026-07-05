@@ -1,0 +1,23 @@
+{
+  "entities": {
+    "chalet": {
+      "title": "Chalet",
+      "description": "Data for a chalet TV screen",
+      "type": "object",
+      "properties": {
+        "guestName": { "type": "string" },
+        "doorPassword": { "type": "string" },
+        "wifiPassword": { "type": "string" },
+        "adminPhone": { "type": "string" },
+        "isGeneralWelcome": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "chalets/{chaletId}": {
+      "schema": { "$ref": "#/entities/chalet" },
+      "description": "Settings for each chalet TV screen"
+    }
+  }
+}

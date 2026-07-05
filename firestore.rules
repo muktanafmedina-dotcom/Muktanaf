@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    
+    function isValidChaletId(id) {
+      return id is string && id.size() <= 20 && id.matches('^chalet[0-9]+$');
+    }
+
+    function isValidChalet(data) {
+      return data.keys().hasOnly(['guestName', 'doorPassword', 'wifiPassword', 'adminPhone', 'isGeneralWelcome', 'updatedAt']) &&
+             (!('guestName' in data) || (data.guestName is string && data.guestName.size() <= 100)) &&
+             (!('doorPassword' in data) || (data.doorPassword is string && data.doorPassword.size() <= 50)) &&
+             (!('wifiPassword' in data) || (data.wifiPassword is string && data.wifiPassword.size() <= 50)) &&
+             (!('adminPhone' in data) || (data.adminPhone is string && data.adminPhone.size() <= 50)) &&
+             (!('isGeneralWelcome' in data) || data.isGeneralWelcome is bool) &&
+             (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 50));
+    }
+
+    match /chalets/{chaletId} {
+      allow read: if isValidChaletId(chaletId);
+      allow create, update: if isValidChaletId(chaletId) && isValidChalet(incoming());
+    }
+  }
+}
